@@ -14,6 +14,9 @@ export interface Trip {
   interests: string[];
   status: "planning" | "upcoming" | "completed";
   budgetEstimate: number;
+  budgetLimit: number;
+  currency: string;
+  expenses: {id:string;category:"stay"|"transport"|"food"|"activities"|"shopping"|"other";description:string;amount:number;date:string}[];
   itinerary: { id:string; day:number; title:string; time:string; notes:string }[];
   createdAt: string;
   updatedAt: string;
@@ -37,9 +40,20 @@ export const tripRepository = {
     }
     return trips.get(id);
   },
-  create: async (input: Omit<Trip,"id"|"createdAt"|"updatedAt"|"status"|"budgetEstimate">) => {
+  create: async (input: Omit<Trip,"id"|"createdAt"|"updatedAt"|"status"|"budgetEstimate"|"budgetLimit"|"currency"|"expenses"> & Partial<Pick<Trip,"budgetLimit"|"currency"|"expenses">>) => {
     const now = new Date().toISOString();
-    const trip: Trip = { ...input, id:`trp_${randomUUID().slice(0,8)}`, status:"planning", budgetEstimate:input.travelers * 180, itinerary:input.itinerary ?? [], createdAt:now, updatedAt:now };
+    const trip: Trip = {
+      ...input,
+      id:`trp_${randomUUID().slice(0,8)}`,
+      status:"planning",
+      budgetEstimate:input.travelers * 180,
+      budgetLimit:input.budgetLimit ?? input.travelers * 180,
+      currency:input.currency ?? "USD",
+      expenses:input.expenses ?? [],
+      itinerary:input.itinerary ?? [],
+      createdAt:now,
+      updatedAt:now,
+    };
     if (mongoose.connection.readyState === 1) {
       const row = await TripModel.create(trip);
       return { ...trip, id:String(row._id), createdAt:row.createdAt.toISOString(), updatedAt:row.updatedAt.toISOString() };

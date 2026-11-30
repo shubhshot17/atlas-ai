@@ -30,7 +30,17 @@ export function DashboardPage() {
       {error && <p role="alert" className="mb-5 text-sm text-atlas-sunset-500">{error}</p>}
       {trips.length ? <><div className="mb-5"><Link to={paths.planTrip}><Button>Plan another trip</Button></Link></div><div className="grid gap-4 md:grid-cols-2">{trips.map(trip=><Card key={trip.id}>
         <div className="flex items-start justify-between gap-3"><div><CardTitle>{trip.name}</CardTitle><p className="mt-1 text-sm">{trip.destinationName}</p></div><Badge variant="accent">{trip.status}</Badge></div>
-        <CardBody className="mt-4 grid grid-cols-3 gap-3"><div><span className="block text-xs">Dates</span><strong className="text-[var(--atlas-text)]">{trip.startDate} to {trip.endDate}</strong></div><div><span className="block text-xs">Travelers</span><strong className="text-[var(--atlas-text)]">{trip.travelers}</strong></div><div><span className="block text-xs">Budget estimate</span><strong className="text-[var(--atlas-text)]">${trip.budgetEstimate}</strong></div></CardBody>
+        {(() => {
+          const spent=(trip.expenses ?? []).reduce((total,expense)=>total+expense.amount,0);
+          const limit=trip.budgetLimit ?? trip.budgetEstimate;
+          const currency=trip.currency ?? 'USD';
+          return <CardBody className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div><span className="block text-xs">Dates</span><strong className="text-[var(--atlas-text)]">{trip.startDate} to {trip.endDate}</strong></div>
+            <div><span className="block text-xs">Travelers</span><strong className="text-[var(--atlas-text)]">{trip.travelers}</strong></div>
+            <div><span className="block text-xs">Spent</span><strong className="text-[var(--atlas-text)]">{currency} {spent.toLocaleString()}</strong></div>
+            <div><span className="block text-xs">Remaining</span><strong className={limit-spent<0?'text-atlas-sunset-500':'text-[var(--atlas-text)]'}>{currency} {Math.max(0,limit-spent).toLocaleString()}</strong></div>
+          </CardBody>;
+        })()}
         <div className="mt-5 flex gap-2"><Link to={`${paths.planTrip}?trip=${trip.id}`}><Button variant="secondary" size="sm">Continue planning</Button></Link><Button variant="danger" size="sm" onClick={()=>remove(trip.id)}>Delete</Button></div>
       </Card>)}</div></> : <EmptyState icon="✈️" title="No trips yet" description="Create a trip and it will appear here with dates, travelers, and an estimate." action={<Link to={paths.planTrip}><Button>Create your first trip</Button></Link>} />}
     </PageShell>

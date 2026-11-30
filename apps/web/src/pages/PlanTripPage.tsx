@@ -14,6 +14,14 @@ interface ItineraryItem {
   notes:string;
 }
 
+interface Expense {
+  id:string;
+  category:'stay'|'transport'|'food'|'activities'|'shopping'|'other';
+  description:string;
+  amount:number;
+  date:string;
+}
+
 export function PlanTripPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -31,6 +39,9 @@ export function PlanTripPage() {
   const [itinerary,setItinerary] = useState<ItineraryItem[]>([]);
   const [recommendations,setRecommendations] = useState<Recommendation[]>([]);
   const [recommending,setRecommending] = useState(false);
+  const [budgetLimit,setBudgetLimit] = useState(0);
+  const [currency,setCurrency] = useState('USD');
+  const [expenses,setExpenses] = useState<Expense[]>([]);
   const tripId=params.get('trip');
   const selectedDestination=destinations.find(destination=>destination.id===destinationId);
   useEffect(()=>{
@@ -43,6 +54,7 @@ export function PlanTripPage() {
         setName(trip.name); setDestinationId(trip.destinationId); setStartDate(trip.startDate);
         setEndDate(trip.endDate); setTravelers(trip.travelers); setPace(trip.pace);
         setInterests(trip.interests); setItinerary(trip.itinerary);
+        setBudgetLimit(trip.budgetLimit ?? trip.budgetEstimate); setCurrency(trip.currency ?? 'USD'); setExpenses(trip.expenses ?? []);
       }
     }).catch(e=>setError(e.message)).finally(()=>setLoading(false));
   },[tripId]);
@@ -52,6 +64,10 @@ export function PlanTripPage() {
   };
   const updateItem=(id:string,patch:Partial<ItineraryItem>)=>setItinerary(current=>current.map(item=>item.id===id?{...item,...patch}:item));
   const removeItem=(id:string)=>setItinerary(current=>current.filter(item=>item.id!==id));
+  const addExpense=()=>setExpenses(current=>[...current,{id:`expense_${Date.now()}_${current.length}`,category:'other',description:'',amount:0,date:startDate}]);
+  const updateExpense=(id:string,patch:Partial<Expense>)=>setExpenses(current=>current.map(expense=>expense.id===id?{...expense,...patch}:expense));
+  const removeExpense=(id:string)=>setExpenses(current=>current.filter(expense=>expense.id!==id));
+  const spent=expenses.reduce((total,expense)=>total+Number(expense.amount||0),0);
   const getRecommendations=async()=>{
     if (!startDate || !endDate || endDate<=startDate) { setError('Choose a date range before finding recommendations.'); return; }
     setRecommending(true); setError('');
@@ -68,7 +84,7 @@ export function PlanTripPage() {
     if (!destinationId || !startDate || !endDate || endDate <= startDate) { setError('Choose a destination and a valid date range.'); return; }
     setSaving(true);
     try {
-      const body={destinationId,name:name.trim() || undefined,startDate,endDate,travelers,pace,interests,itinerary};
+      const body={destinationId,name:name.trim() || undefined,startDate,endDate,travelers,pace,interests,itinerary,budgetLimit,currency,expenses};
       if (tripId) await api.updateTrip(tripId,body);
       else await api.createTrip(body);
       navigate(paths.dashboard);
@@ -99,6 +115,21 @@ export function PlanTripPage() {
           longitude={selectedDestination.location.longitude}
           className="md:col-span-2"
         />}
+        <div className="md:col-span-2 grid gap-4 border-t border-[var(--atlas-border)] pt-5 sm:grid-cols-3">
+          <Input label="Budget limit" type="number" min={0} value={budgetLimit} onChange={e=>setBudgetLimit(Number(e.target.value))} />
+          <div className="flex flex-col gap-1.5"><label htmlFor="currency" className="text-sm font-medium">Currency</label><select id="currency" value={currency} onChange={e=>setCurrency(e.target.value)} className="h-10 rounded-panel border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-3"><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>INR</option></select></div>
+          <div className="rounded-panel border border-[var(--atlas-border)] p-card"><p className="text-xs text-[var(--atlas-muted)]">Remaining</p><p className={`mt-1 font-display text-xl font-semibold ${budgetLimit-spent<0?'text-atlas-sunset-500':'text-[var(--atlas-text)]'}`}>{currency} {Math.max(0,budgetLimit-spent).toLocaleString()}</p><p className="mt-1 text-xs text-[var(--atlas-muted)]">{currency} {spent.toLocaleString()} spent</p></div>
+        </div>
+        <div className="md:col-span-2">
+          <div className="flex items-center justify-between"><h2 className="font-display text-lg font-semibold">Expenses</h2><Button type="button" variant="secondary" size="sm" onClick={addExpense}>Add expense</Button></div>
+          {expenses.length? <div className="mt-3 space-y-3">{expenses.map(expense=><div key={expense.id} className="grid gap-2 rounded-panel border border-[var(--atlas-border)] p-card sm:grid-cols-[130px_1fr_100px_130px_auto]">
+            <select aria-label="Expense category" value={expense.category} onChange={e=>updateExpense(expense.id,{category:e.target.value as Expense['category']})} className="h-10 rounded-panel border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-2"><option value="stay">Stay</option><option value="transport">Transport</option><option value="food">Food</option><option value="activities">Activities</option><option value="shopping">Shopping</option><option value="other">Other</option></select>
+            <Input label="Description" hideLabel value={expense.description} onChange={e=>updateExpense(expense.id,{description:e.target.value})} placeholder="Description" />
+            <Input label="Amount" hideLabel type="number" min={0} value={expense.amount} onChange={e=>updateExpense(expense.id,{amount:Number(e.target.value)})} />
+            <Input label="Expense date" hideLabel type="date" value={expense.date} onChange={e=>updateExpense(expense.id,{date:e.target.value})} />
+            <Button type="button" variant="danger" size="sm" onClick={()=>removeExpense(expense.id)}>Remove</Button>
+          </div>)}</div>:<p className="mt-2 text-sm text-[var(--atlas-muted)]">No expenses recorded.</p>}
+        </div>
         {error && <p role="alert" className="text-sm text-atlas-sunset-500 md:col-span-2">{error}</p>}
         {startDate && endDate && endDate>startDate && <div className="md:col-span-2 border-t border-[var(--atlas-border)] pt-5"><h2 className="font-display text-lg font-semibold">Itinerary</h2><div className="mt-3 space-y-5">{Array.from({length:Math.min(14,Math.round((new Date(endDate).getTime()-new Date(startDate).getTime())/86400000)+1)},(_,index)=>{const day=index+1;const items=itinerary.filter(item=>item.day===day);return <section key={day} className="rounded-panel border border-[var(--atlas-border)] p-card"><div className="flex items-center justify-between"><h3 className="font-semibold">Day {day}</h3><Button type="button" variant="secondary" size="sm" onClick={()=>addItem(day)}>Add activity</Button></div>{items.length?<div className="mt-3 space-y-3">{items.map(item=><div key={item.id} className="grid gap-2 md:grid-cols-[100px_1fr_1fr_auto]"><Input label="Time" hideLabel value={item.time} onChange={e=>updateItem(item.id,{time:e.target.value})} placeholder="09:30" /><Input label="Activity" hideLabel value={item.title} onChange={e=>updateItem(item.id,{title:e.target.value})} placeholder="Activity" /><Input label="Notes" hideLabel value={item.notes} onChange={e=>updateItem(item.id,{notes:e.target.value})} placeholder="Notes" /><Button type="button" variant="danger" size="sm" onClick={()=>removeItem(item.id)}>Remove</Button></div>)}</div>:<p className="mt-2 text-sm text-[var(--atlas-muted)]">No activities planned.</p>}</section>})}</div></div>}
         <div className="md:col-span-2"><Button type="submit" size="lg" loading={saving}>{tripId?'Save changes':'Create trip'}</Button></div>

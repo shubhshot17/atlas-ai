@@ -28,6 +28,9 @@ export const validateTripCreation: RequestHandler<
     pace: input.pace ?? "balanced",
     interests: input.interests ?? [],
     itinerary: input.itinerary ?? [],
+    budgetLimit: input.budgetLimit,
+    currency: input.currency,
+    expenses: input.expenses ?? [],
   });
   response.status(201).json({ data: trip });
 };

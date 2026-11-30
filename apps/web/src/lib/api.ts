@@ -27,6 +27,9 @@ export interface Trip {
   interests:string[];
   status:'planning'|'upcoming'|'completed';
   budgetEstimate:number;
+  budgetLimit:number;
+  currency:string;
+  expenses:{id:string;category:'stay'|'transport'|'food'|'activities'|'shopping'|'other';description:string;amount:number;date:string}[];
   itinerary:{id:string;day:number;title:string;time:string;notes:string}[];
   createdAt:string;
   updatedAt:string;

@@ -8,6 +8,14 @@ const itineraryItemSchema = new Schema({
   notes: { type: String, default: "" },
 }, { _id: false });
 
+const expenseSchema = new Schema({
+  id: { type: String, required: true },
+  category: { type: String, enum: ["stay","transport","food","activities","shopping","other"], required: true },
+  description: { type: String, trim: true, default: "" },
+  amount: { type: Number, required: true, min: 0 },
+  date: { type: String, default: "" },
+}, { _id: false });
+
 const tripSchema = new Schema({
   name: { type: String, required: true, trim: true },
   destinationId: { type: String, required: true, index: true },
@@ -19,6 +27,9 @@ const tripSchema = new Schema({
   interests: { type: [String], default: [] },
   status: { type: String, enum: ["planning", "upcoming", "completed"], default: "planning" },
   budgetEstimate: { type: Number, required: true, min: 0 },
+  budgetLimit: { type: Number, required: true, min: 0, default: 0 },
+  currency: { type: String, uppercase: true, trim: true, default: "USD" },
+  expenses: { type: [expenseSchema], default: [] },
   itinerary: { type: [itineraryItemSchema], default: [] },
   deletedAt: { type: Date, default: null },
 }, {

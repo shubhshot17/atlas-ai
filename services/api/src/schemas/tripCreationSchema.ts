@@ -20,6 +20,15 @@ export const tripCreationSchema = z.object({
     time: z.string(),
     notes: z.string(),
   })).optional(),
+  budgetLimit: z.coerce.number().min(0).max(1000000).optional(),
+  currency: z.string().trim().length(3).optional(),
+  expenses: z.array(z.object({
+    id:z.string().min(1),
+    category:z.enum(["stay","transport","food","activities","shopping","other"]),
+    description:z.string().trim().max(200),
+    amount:z.coerce.number().min(0).max(1000000),
+    date:z.string().max(20),
+  })).optional(),
 }).superRefine(({ destinationId, destination, startDate, endDate }, context) => {
   if (startDate >= endDate) {
     context.addIssue({
@@ -46,5 +55,14 @@ export const tripUpdateSchema = z.object({
     title: z.string().trim().min(1),
     time: z.string(),
     notes: z.string(),
+  })).optional(),
+  budgetLimit: z.coerce.number().min(0).max(1000000).optional(),
+  currency: z.string().trim().length(3).toUpperCase().optional(),
+  expenses: z.array(z.object({
+    id:z.string().min(1),
+    category:z.enum(["stay","transport","food","activities","shopping","other"]),
+    description:z.string().trim().max(200).default(""),
+    amount:z.coerce.number().min(0).max(1000000),
+    date:z.string().max(20).default(""),
   })).optional(),
 }).partial();
