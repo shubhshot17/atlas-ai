@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom';
-import { Button, Card, CardBody, EmptyState, Input } from '@/components/ui';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, Card, CardBody, Input } from '@/components/ui';
 import { PageShell } from '@/components/layout/PageShell';
 import { paths } from '@/router/paths';
 
@@ -8,6 +9,11 @@ import { paths } from '@/router/paths';
  * wired up, so the form is rendered non-submitting on purpose.
  */
 export function LoginPage() {
+  const navigate = useNavigate();
+  const [email,setEmail] = useState('');
+  const [password,setPassword] = useState('');
+  const [error,setError] = useState('');
+  const submit=(event:React.FormEvent)=>{event.preventDefault();if(!email.includes('@')||password.length<8){setError('Enter a valid email and a password of at least 8 characters.');return;}localStorage.setItem('atlasai-demo-user',JSON.stringify({email,name:email.split('@')[0]}));navigate(paths.dashboard);};
   return (
     <PageShell
       eyebrow="Account"
@@ -17,16 +23,15 @@ export function LoginPage() {
     >
       <Card>
         <CardBody>
-          <form className="flex flex-col gap-4">
-            <Input label="Email" type="email" autoComplete="email" placeholder="you@example.com" />
-            <Input label="Password" type="password" autoComplete="current-password" />
-            <Button type="button" fullWidth disabled>
-              Log in
-            </Button>
+          <form onSubmit={submit} className="flex flex-col gap-4">
+            <Input label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} />
+            <Input label="Password" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} />
+            {error&&<p role="alert" className="text-sm text-atlas-sunset-500">{error}</p>}
+            <Button type="submit" fullWidth>Enter demo</Button>
           </form>
 
           <p className="mt-4 text-xs">
-            Authentication is not available yet. See{' '}
+            Demo only: no real account or password is created or verified.{' '}
             <Link to={paths.register} className="font-medium text-[var(--atlas-accent)] underline">
               create an account
             </Link>
@@ -35,12 +40,6 @@ export function LoginPage() {
         </CardBody>
       </Card>
 
-      <div className="mt-6">
-        <EmptyState
-          title="Sign-in coming soon"
-          description="Accounts are still being built. Until then the app runs in single-user mode."
-        />
-      </div>
     </PageShell>
   );
 }

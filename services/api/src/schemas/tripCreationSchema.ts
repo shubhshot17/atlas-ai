@@ -14,7 +14,6 @@ export const tripCreationSchema = z.object({
   pace: z.enum(["relaxed","balanced","packed"]).optional(),
   interests: z.array(z.string()).optional(),
 }).superRefine(({ destinationId, destination, startDate, endDate }, context) => {
-  if (!destinationId && !destination) context.addIssue({ code:"custom", path:["destinationId"], message:"Destination is required." });
   if (startDate >= endDate) {
     context.addIssue({
       code: "custom",
@@ -25,3 +24,20 @@ export const tripCreationSchema = z.object({
 });
 
 export type TripCreationInput = z.infer<typeof tripCreationSchema>;
+
+export const tripUpdateSchema = z.object({
+  name: z.string().trim().min(1).optional(),
+  startDate: isoDateSchema.optional(),
+  endDate: isoDateSchema.optional(),
+  travelers: z.coerce.number().int().min(1).max(20).optional(),
+  pace: z.enum(["relaxed","balanced","packed"]).optional(),
+  interests: z.array(z.string()).optional(),
+  status: z.enum(["planning","upcoming","completed"]).optional(),
+  itinerary: z.array(z.object({
+    id: z.string(),
+    day: z.number().int().min(1),
+    title: z.string().trim().min(1),
+    time: z.string(),
+    notes: z.string(),
+  })).optional(),
+}).partial();
