@@ -1,0 +1,62 @@
+import { appEnv } from '@/config/env';
+
+export interface Destination {
+  id:string;
+  name:string;
+  country:string;
+  countryCode:string;
+  description:string;
+  category:string;
+  budgetLevel:'value'|'moderate'|'premium';
+  bestTime:string;
+  highlights:string[];
+  image:{src:string;alt:string};
+  location:{latitude:number;longitude:number};
+  isSample:true;
+}
+
+export interface Trip {
+  id:string;
+  name:string;
+  destinationId:string;
+  destinationName:string;
+  startDate:string;
+  endDate:string;
+  travelers:number;
+  pace:'relaxed'|'balanced'|'packed';
+  interests:string[];
+  status:'planning'|'upcoming'|'completed';
+  budgetEstimate:number;
+  itinerary:{id:string;day:number;title:string;time:string;notes:string}[];
+  createdAt:string;
+  updatedAt:string;
+}
+
+const base = appEnv.apiBaseUrl;
+
+async function request<T>(path:string, init?:RequestInit): Promise<T> {
+  const response = await fetch(`${base}${path}`, {
+    ...init,
+    headers:{'Content-Type':'application/json',...init?.headers},
+  });
+  if (!response.ok) {
+    let message = 'The request could not be completed.';
+    try {
+      const payload = await response.json();
+      message = payload?.error?.message ?? message;
+    } catch {}
+    throw new Error(message);
+  }
+  if (response.status === 204) return undefined as T;
+  return response.json();
+}
+
+export const api = {
+  destinations: (params = '') => request<{data:Destination[];page:unknown}>(`/api/v1/destinations${params}`),
+  destination: (id:string) => request<{data:Destination}>(`/api/v1/destinations/${id}`),
+  trips: () => request<{data:Trip[]}>(`/api/v1/trips`),
+  trip: (id:string) => request<{data:Trip}>(`/api/v1/trips/${id}`),
+  createTrip: (body:Record<string, unknown>) => request<{data:Trip}>('/api/v1/trips',{method:'POST',body:JSON.stringify(body)}),
+  updateTrip: (id:string, body:Record<string, unknown>) => request<{data:Trip}>(`/api/v1/trips/${id}`,{method:'PATCH',body:JSON.stringify(body)}),
+  deleteTrip: (id:string) => request<void>(`/api/v1/trips/${id}`,{method:'DELETE'}),
+};

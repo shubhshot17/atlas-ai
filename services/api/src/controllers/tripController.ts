@@ -1,14 +1,63 @@
 import type { RequestHandler } from "express";
 import type { ParamsDictionary } from "express-serve-static-core";
 import type { TripCreationInput } from "../schemas/tripCreationSchema.js";
+import { destinations } from "../data/destinations.js";
+import { tripRepository, type Trip } from "../repositories/tripRepository.js";
+import { ApiError } from "../errors/ApiError.js";
 
 export const validateTripCreation: RequestHandler<
   ParamsDictionary,
   unknown,
   TripCreationInput
 > = (request, response) => {
-  response.status(200).json({
-    status: "valid",
-    trip: request.body,
+  if (request.path === "/trips" || request.originalUrl.includes("/api/trips")) {
+    response.status(200).json({ status:"valid", trip:request.body });
+    return;
+  }
+  const input = request.body;
+  const destination = destinations.find(item => item.id === input.destinationId)
+    ?? destinations.find(item => item.name.toLowerCase() === input.destination?.trim().toLowerCase());
+  if (!destination) throw new ApiError(404, "DESTINATION_NOT_FOUND", "Destination was not found.");
+  const trip = tripRepository.create({
+    name: input.name ?? `${destination.name} escape`,
+    destinationId: destination.id,
+    destinationName: destination.name,
+    startDate: input.startDate,
+    endDate: input.endDate,
+    travelers: input.travelers,
+    pace: input.pace ?? "balanced",
+    interests: input.interests ?? [],
   });
+  response.status(201).json({ data: trip });
+};
+
+export const listDestinations: RequestHandler = (request, response) => {
+  const q = String(request.query.q ?? "").trim().toLowerCase();
+  const category = String(request.query.category ?? "").trim().toLowerCase();
+  const data = destinations.filter(item =>
+    (!q || `${item.name} ${item.country} ${item.description}`.toLowerCase().includes(q))
+    && (!category || item.category.toLowerCase() === category));
+  response.json({ data, page:{limit:20,nextCursor:null} });
+};
+export const getDestination: RequestHandler = (request, response) => {
+  const destination = destinations.find(item => item.id === String(request.params.destinationId));
+  if (!destination) throw new ApiError(404,"DESTINATION_NOT_FOUND","Destination was not found.");
+  response.json({ data:destination });
+};
+export const listTrips: RequestHandler = (_request, response) => {
+  response.json({ data:tripRepository.list(), page:{limit:20,nextCursor:null} });
+};
+export const getTrip: RequestHandler = (request, response) => {
+  const trip = tripRepository.get(String(request.params.tripId));
+  if (!trip) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
+  response.json({ data:trip });
+};
+export const updateTrip: RequestHandler = (request, response) => {
+  const trip = tripRepository.update(String(request.params.tripId), request.body);
+  if (!trip) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
+  response.json({ data:trip });
+};
+export const deleteTrip: RequestHandler = (request, response) => {
+  if (!tripRepository.delete(String(request.params.tripId))) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
+  response.status(204).send();
 };
