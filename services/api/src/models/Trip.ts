@@ -37,6 +37,7 @@ const tripSchema = new Schema({
   expenses: { type: [expenseSchema], default: [] },
   ownerId: { type: String, default: "demo-owner" },
   collaborators: { type: [collaboratorSchema], default: [] },
+  shareToken: { type: String, default: null, index: true, sparse: true },
   itinerary: { type: [itineraryItemSchema], default: [] },
   deletedAt: { type: Date, default: null },
 }, {

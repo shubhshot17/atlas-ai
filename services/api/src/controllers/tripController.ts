@@ -6,6 +6,7 @@ import { tripRepository, type Trip } from "../repositories/tripRepository.js";
 import { ApiError } from "../errors/ApiError.js";
 import type { z } from "zod";
 import type { collaboratorSchema } from "../schemas/collaboratorSchema.js";
+import { randomBytes } from "node:crypto";
 
 export const validateTripCreation: RequestHandler<
   ParamsDictionary,
@@ -95,4 +96,31 @@ export const removeCollaborator: RequestHandler = async (request, response) => {
   if (collaborators.length===trip.collaborators.length) throw new ApiError(404,"COLLABORATOR_NOT_FOUND","Collaborator was not found.");
   const updated=await tripRepository.update(trip.id,{collaborators});
   response.json({ data:updated });
+};
+
+export const enablePublicShare: RequestHandler = async (request, response) => {
+  const trip=await tripRepository.get(String(request.params.tripId));
+  if (!trip) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
+  const shareToken=trip.shareToken ?? randomBytes(18).toString("base64url");
+  const updated=await tripRepository.update(trip.id,{shareToken});
+  response.status(201).json({ data:{shareToken,publicUrl:`/share/${shareToken}`} });
+};
+
+export const revokePublicShare: RequestHandler = async (request, response) => {
+  const trip=await tripRepository.get(String(request.params.tripId));
+  if (!trip) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
+  await tripRepository.update(trip.id,{shareToken:null});
+  response.status(204).send();
+};
+
+export const getPublicTrip: RequestHandler = async (request, response) => {
+  const token=String(request.params.token);
+  if (typeof tripRepository.findByShareToken==="function") {
+    const trip=await tripRepository.findByShareToken(token);
+    if (!trip) throw new ApiError(404,"SHARED_TRIP_NOT_FOUND","This shared trip is unavailable.");
+    const {expenses:_expenses,collaborators:_collaborators,ownerId:_ownerId,shareToken:_shareToken,...publicTrip}=trip;
+    response.json({ data:publicTrip });
+    return;
+  }
+  throw new ApiError(404,"SHARED_TRIP_NOT_FOUND","This shared trip is unavailable.");
 };

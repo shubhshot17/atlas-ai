@@ -171,3 +171,27 @@ test("trip collaborators can be invited and removed", async () => {
     assert.equal(remove.status,200);
   });
 });
+
+test("public trip links can be enabled, viewed, and revoked", async () => {
+  await withServer(async (baseUrl) => {
+    const create=await fetch(`${baseUrl}/api/v1/trips`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({destinationId:"dst_bali",name:"Bali share",startDate:"2027-06-10",endDate:"2027-06-14",travelers:2})});
+    assert.equal(create.status,201);
+    const created=await create.json();
+
+    const share=await fetch(`${baseUrl}/api/v1/trips/${created.data.id}/share`,{method:"POST"});
+    assert.equal(share.status,201);
+    const sharePayload=await share.json();
+    const token=sharePayload.data.shareToken;
+    assert.ok(token.length>=20);
+
+    const publicView=await fetch(`${baseUrl}/api/v1/share/${token}`);
+    assert.equal(publicView.status,200);
+    const publicPayload=await publicView.json();
+    assert.equal(publicPayload.data.name,"Bali share");
+    assert.equal("expenses" in publicPayload.data,false);
+    assert.equal("collaborators" in publicPayload.data,false);
+
+    const revoke=await fetch(`${baseUrl}/api/v1/trips/${created.data.id}/share`,{method:"DELETE"});
+    assert.equal(revoke.status,204);
+  });
+});

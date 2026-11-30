@@ -9,6 +9,7 @@ import { NotFoundPage, RouteErrorPage } from '@/pages/NotFoundPage';
 import { PlanTripPage } from '@/pages/PlanTripPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { paths } from './paths';
+import { PublicTripPage } from '@/pages/PublicTripPage';
 
 /**
  * The application route table.
@@ -32,6 +33,7 @@ export const routes: RouteObject[] = [
       { path: paths.login, Component: LoginPage },
       { path: paths.register, Component: RegisterPage },
       { path: paths.dashboard, Component: DashboardPage },
+      { path: paths.publicTripPattern, Component: PublicTripPage },
       { path: '*', Component: NotFoundPage },
     ],
   },

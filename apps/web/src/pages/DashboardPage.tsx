@@ -16,6 +16,7 @@ export function DashboardPage() {
   const [sharingId,setSharingId] = useState('');
   const [inviteEmail,setInviteEmail] = useState('');
   const [inviteRole,setInviteRole] = useState<'viewer'|'editor'>('viewer');
+  const [sharedUrl,setSharedUrl] = useState('');
   const load = () => { setLoading(true); setError(''); api.trips().then(r=>setTrips(r.data)).catch(e=>setError(e.message)).finally(()=>setLoading(false)); };
   useEffect(load,[]);
   const remove = async (id:string) => {
@@ -38,6 +39,17 @@ export function DashboardPage() {
   const removeCollaborator = async (tripId:string,email:string) => {
     try { await api.removeCollaborator(tripId,email); load(); }
     catch (e) { setError(e instanceof Error?e.message:'Could not remove collaborator.'); }
+  };
+  const enableShare=async(tripId:string)=>{
+    try {
+      const result=await api.enableShare(tripId);
+      setSharedUrl(`${window.location.origin}${result.data.publicUrl}`);
+      load();
+    } catch(e) { setError(e instanceof Error?e.message:'Could not create share link.'); }
+  };
+  const revokeShare=async(tripId:string)=>{
+    try { await api.revokeShare(tripId); setSharedUrl(''); load(); }
+    catch(e) { setError(e instanceof Error?e.message:'Could not revoke share link.'); }
   };
   if (loading) return <PageShell eyebrow="Your trips" title="Dashboard" description="Loading your saved trips."><LoadingSpinner label="Loading trips" /></PageShell>;
   return (
@@ -65,6 +77,11 @@ export function DashboardPage() {
           <div className="flex items-center justify-between"><h3 className="font-semibold">Collaborators</h3><Button type="button" variant="secondary" size="sm" onClick={()=>setSharingId(sharingId===trip.id?'':trip.id)}>Share</Button></div>
           {trip.collaborators?.length?<ul className="mt-3 space-y-2">{trip.collaborators.map(collaborator=><li key={collaborator.email} className="flex items-center justify-between gap-2 text-sm"><span>{collaborator.email} · {collaborator.role}</span><Button type="button" variant="ghost" size="sm" onClick={()=>removeCollaborator(trip.id,collaborator.email)}>Remove</Button></li>)}</ul>:<p className="mt-2 text-xs text-[var(--atlas-muted)]">Only you have access.</p>}
           {sharingId===trip.id&&<form onSubmit={invite} className="mt-3 grid gap-2 sm:grid-cols-[1fr_120px_auto]"><input aria-label="Collaborator email" type="email" value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="traveler@example.com" className="h-10 rounded-panel border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-3" /><select aria-label="Collaborator role" value={inviteRole} onChange={e=>setInviteRole(e.target.value as 'viewer'|'editor')} className="h-10 rounded-panel border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-2"><option value="viewer">Viewer</option><option value="editor">Editor</option></select><Button type="submit" size="sm">Invite</Button></form>}
+        </div>
+        <div className="mt-4 border-t border-[var(--atlas-border)] pt-4">
+          <h3 className="font-semibold">Public trip link</h3>
+          {trip.shareToken ? <div className="mt-2 flex flex-col gap-2"><a href={`/share/${trip.shareToken}`} target="_blank" rel="noreferrer" className="break-all text-sm text-[var(--atlas-accent)] underline">{window.location.origin}/share/{trip.shareToken}</a><Button type="button" variant="danger" size="sm" onClick={()=>revokeShare(trip.id)}>Revoke link</Button></div> : <div className="mt-2"><Button type="button" variant="secondary" size="sm" onClick={()=>enableShare(trip.id)}>Create public link</Button></div>}
+          {sharedUrl&&<p className="mt-2 text-xs text-[var(--atlas-muted)]">Public link ready to share.</p>}
         </div>
       </Card>)}</div></> : <EmptyState icon="✈️" title="No trips yet" description="Create a trip and it will appear here with dates, travelers, and an estimate." action={<Link to={paths.planTrip}><Button>Create your first trip</Button></Link>} />}
     </PageShell>

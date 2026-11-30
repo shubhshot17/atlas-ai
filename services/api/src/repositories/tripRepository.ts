@@ -19,6 +19,7 @@ export interface Trip {
   expenses: {id:string;category:"stay"|"transport"|"food"|"activities"|"shopping"|"other";description:string;amount:number;date:string}[];
   ownerId:string;
   collaborators:{email:string;role:"viewer"|"editor"}[];
+  shareToken:string|null;
   itinerary: { id:string; day:number; title:string; time:string; notes:string }[];
   createdAt: string;
   updatedAt: string;
@@ -27,6 +28,14 @@ export interface Trip {
 const trips = new Map<string, Trip>();
 
 export const tripRepository = {
+  findByShareToken: async (token:string) => {
+    if (mongoose.connection.readyState===1) {
+      const row=await TripModel.findOne({shareToken:token,deletedAt:null}).lean();
+      if (!row) return undefined;
+      return {...row,id:String(row._id),createdAt:row.createdAt?.toISOString(),updatedAt:row.updatedAt?.toISOString()} as unknown as Trip;
+    }
+    return [...trips.values()].find(trip=>trip.shareToken===token);
+  },
   list: async () => {
     if (mongoose.connection.readyState === 1) {
       const rows = await TripModel.find({ deletedAt: null }).sort({ createdAt: -1 }).lean();
@@ -42,7 +51,7 @@ export const tripRepository = {
     }
     return trips.get(id);
   },
-  create: async (input: Omit<Trip,"id"|"createdAt"|"updatedAt"|"status"|"budgetEstimate"|"budgetLimit"|"currency"|"expenses"|"ownerId"|"collaborators"> & Partial<Pick<Trip,"budgetLimit"|"currency"|"expenses"|"ownerId"|"collaborators">>) => {
+  create: async (input: Omit<Trip,"id"|"createdAt"|"updatedAt"|"status"|"budgetEstimate"|"budgetLimit"|"currency"|"expenses"|"ownerId"|"collaborators"|"shareToken"> & Partial<Pick<Trip,"budgetLimit"|"currency"|"expenses"|"ownerId"|"collaborators"|"shareToken">>) => {
     const now = new Date().toISOString();
     const trip: Trip = {
       ...input,
@@ -54,6 +63,7 @@ export const tripRepository = {
       expenses:input.expenses ?? [],
       ownerId:input.ownerId ?? "demo-owner",
       collaborators:input.collaborators ?? [],
+      shareToken:input.shareToken ?? null,
       itinerary:input.itinerary ?? [],
       createdAt:now,
       updatedAt:now,

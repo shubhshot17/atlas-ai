@@ -19,4 +19,5 @@ export const paths = {
   login: '/login',
   register: '/register',
   dashboard: '/dashboard',
+  publicTripPattern:'/share/:token',
 } as const;
