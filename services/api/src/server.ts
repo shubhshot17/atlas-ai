@@ -10,7 +10,7 @@ async function start() {
     console.warn("MongoDB unavailable; AtlasAI will use temporary in-memory trip storage.");
   }
 
-  app.listen(port, () => {
+  app.listen(port, "0.0.0.0", () => {
     console.log(`AtlasAI API listening on port ${port}`);
   });
 }

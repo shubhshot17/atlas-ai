@@ -34,8 +34,9 @@ test("GET /api/health returns the service status and CORS allow-list", async (co
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    status: "ok",
+    status: "degraded",
     application: applicationName,
+    database: "fallback",
   });
   assert.equal(allowedOriginResponse.headers.get("access-control-allow-origin"), "https://web.example");
   assert.equal(deniedOriginResponse.headers.get("access-control-allow-origin"), null);

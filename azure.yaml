@@ -1,0 +1,12 @@
+name: atlasai
+metadata:
+  template: atlasai-app-service
+services:
+  web:
+    project: apps/web
+    host: appservice
+    language: js
+  api:
+    project: services/api
+    host: appservice
+    language: js
