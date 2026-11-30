@@ -1,0 +1,50 @@
+name: AtlasAI CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            services/api/package-lock.json
+      - name: Install web dependencies
+        working-directory: apps/web
+        run: npm ci
+      - name: Install API dependencies
+        working-directory: services/api
+        run: npm ci
+      - name: Web typecheck
+        working-directory: apps/web
+        run: npm run typecheck
+      - name: Web unit tests
+        working-directory: apps/web
+        run: npm test
+      - name: Web build
+        working-directory: apps/web
+        run: npm run build
+      - name: Install Playwright Chromium
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+      - name: Web smoke tests
+        working-directory: apps/web
+        run: npm run test:e2e
+      - name: API typecheck
+        working-directory: services/api
+        run: npm run typecheck
+      - name: API tests
+        working-directory: services/api
+        run: npm test
+      - name: API build
+        working-directory: services/api
+        run: npm run build

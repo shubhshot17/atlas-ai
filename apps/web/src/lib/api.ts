@@ -65,7 +65,9 @@ async function request<T>(path:string, init?:RequestInit): Promise<T> {
     try {
       const payload = await response.json();
       message = payload?.error?.message ?? message;
-    } catch {}
+    } catch {
+      // Preserve the generic request message when the error body is not JSON.
+    }
     throw new Error(message);
   }
   if (response.status === 204) return undefined as T;
