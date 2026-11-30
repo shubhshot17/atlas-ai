@@ -19,6 +19,8 @@ if (!/^\d+$/.test(portValue) || !Number.isInteger(parsedPort) || parsedPort < 0 
 
 export const port = parsedPort;
 export const applicationName = process.env.API_NAME?.trim() || "atlasai-api";
+export const mongoUri = process.env.MONGODB_URI?.trim()
+  || "mongodb://127.0.0.1:27017/atlasai";
 
 const defaultFrontendOrigins = environmentMode === "development"
   ? ["http://localhost:5173"]

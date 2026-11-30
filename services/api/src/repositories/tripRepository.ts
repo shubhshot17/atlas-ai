@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import mongoose from "mongoose";
+import { TripModel } from "../models/Trip.js";
 
 export interface Trip {
   id: string;
@@ -20,20 +22,50 @@ export interface Trip {
 const trips = new Map<string, Trip>();
 
 export const tripRepository = {
-  list: () => [...trips.values()].sort((a,b) => b.createdAt.localeCompare(a.createdAt)),
-  get: (id:string) => trips.get(id),
-  create: (input: Omit<Trip,"id"|"createdAt"|"updatedAt"|"status"|"budgetEstimate">) => {
+  list: async () => {
+    if (mongoose.connection.readyState === 1) {
+      const rows = await TripModel.find({ deletedAt: null }).sort({ createdAt: -1 }).lean();
+      return rows.map(row => ({ ...row, id: String(row._id), createdAt: row.createdAt?.toISOString(), updatedAt: row.updatedAt?.toISOString() }) as unknown as Trip);
+    }
+    return [...trips.values()].sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+  },
+  get: async (id:string) => {
+    if (mongoose.connection.readyState === 1) {
+      const row = await TripModel.findOne({ _id:id, deletedAt:null }).lean();
+      if (!row) return undefined;
+      return { ...row, id:String(row._id), createdAt:row.createdAt?.toISOString(), updatedAt:row.updatedAt?.toISOString() } as unknown as Trip;
+    }
+    return trips.get(id);
+  },
+  create: async (input: Omit<Trip,"id"|"createdAt"|"updatedAt"|"status"|"budgetEstimate">) => {
     const now = new Date().toISOString();
     const trip: Trip = { ...input, id:`trp_${randomUUID().slice(0,8)}`, status:"planning", budgetEstimate:input.travelers * 180, itinerary:input.itinerary ?? [], createdAt:now, updatedAt:now };
+    if (mongoose.connection.readyState === 1) {
+      const row = await TripModel.create(trip);
+      return { ...trip, id:String(row._id), createdAt:row.createdAt.toISOString(), updatedAt:row.updatedAt.toISOString() };
+    }
     trips.set(trip.id, trip);
     return trip;
   },
-  update: (id:string, patch: Partial<Trip>) => {
+  update: async (id:string, patch: Partial<Trip>) => {
+    if (mongoose.connection.readyState === 1) {
+      if (!mongoose.isValidObjectId(id)) return undefined;
+      const row = await TripModel.findOneAndUpdate({ _id:id, deletedAt:null }, patch, { new:true, runValidators:true }).lean();
+      if (!row) return undefined;
+      return { ...row, id:String(row._id), createdAt:row.createdAt?.toISOString(), updatedAt:row.updatedAt?.toISOString() } as unknown as Trip;
+    }
     const current = trips.get(id);
     if (!current) return undefined;
     const updated = { ...current, ...patch, id:current.id, createdAt:current.createdAt, updatedAt:new Date().toISOString() };
     trips.set(id, updated);
     return updated;
   },
-  delete: (id:string) => trips.delete(id),
+  delete: async (id:string) => {
+    if (mongoose.connection.readyState === 1) {
+      if (!mongoose.isValidObjectId(id)) return false;
+      const row = await TripModel.findOneAndUpdate({ _id:id, deletedAt:null }, { deletedAt:new Date() });
+      return Boolean(row);
+    }
+    return trips.delete(id);
+  },
 };

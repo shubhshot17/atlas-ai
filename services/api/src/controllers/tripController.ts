@@ -9,7 +9,7 @@ export const validateTripCreation: RequestHandler<
   ParamsDictionary,
   unknown,
   TripCreationInput
-> = (request, response) => {
+> = async (request, response) => {
   if (request.path === "/trips" || request.originalUrl.includes("/api/trips")) {
     response.status(200).json({ status:"valid", trip:request.body });
     return;
@@ -18,7 +18,7 @@ export const validateTripCreation: RequestHandler<
   const destination = destinations.find(item => item.id === input.destinationId)
     ?? destinations.find(item => item.name.toLowerCase() === input.destination?.trim().toLowerCase());
   if (!destination) throw new ApiError(404, "DESTINATION_NOT_FOUND", "Destination was not found.");
-  const trip = tripRepository.create({
+  const trip = await tripRepository.create({
     name: input.name ?? `${destination.name} escape`,
     destinationId: destination.id,
     destinationName: destination.name,
@@ -45,25 +45,25 @@ export const getDestination: RequestHandler = (request, response) => {
   if (!destination) throw new ApiError(404,"DESTINATION_NOT_FOUND","Destination was not found.");
   response.json({ data:destination });
 };
-export const listTrips: RequestHandler = (_request, response) => {
-  response.json({ data:tripRepository.list(), page:{limit:20,nextCursor:null} });
+export const listTrips: RequestHandler = async (_request, response) => {
+  response.json({ data:await tripRepository.list(), page:{limit:20,nextCursor:null} });
 };
-export const getTrip: RequestHandler = (request, response) => {
-  const trip = tripRepository.get(String(request.params.tripId));
+export const getTrip: RequestHandler = async (request, response) => {
+  const trip = await tripRepository.get(String(request.params.tripId));
   if (!trip) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
   response.json({ data:trip });
 };
-export const updateTrip: RequestHandler = (request, response) => {
-  const current = tripRepository.get(String(request.params.tripId));
+export const updateTrip: RequestHandler = async (request, response) => {
+  const current = await tripRepository.get(String(request.params.tripId));
   if (!current) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
   const startDate = request.body.startDate ?? current.startDate;
   const endDate = request.body.endDate ?? current.endDate;
   if (startDate >= endDate) throw new ApiError(400,"INVALID_DATE_RANGE","End date must be after start date.");
-  const trip = tripRepository.update(String(request.params.tripId), request.body);
+  const trip = await tripRepository.update(String(request.params.tripId), request.body);
   if (!trip) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
   response.json({ data:trip });
 };
-export const deleteTrip: RequestHandler = (request, response) => {
-  if (!tripRepository.delete(String(request.params.tripId))) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
+export const deleteTrip: RequestHandler = async (request, response) => {
+  if (!(await tripRepository.delete(String(request.params.tripId)))) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
   response.status(204).send();
 };
