@@ -21,6 +21,8 @@ export const port = parsedPort;
 export const applicationName = process.env.API_NAME?.trim() || "atlasai-api";
 export const mongoUri = process.env.MONGODB_URI?.trim()
   || "mongodb://127.0.0.1:27017/atlasai";
+export const auth0Domain = process.env.AUTH0_DOMAIN?.trim() ?? "";
+export const auth0Audience = process.env.AUTH0_AUDIENCE?.trim() ?? "";
 
 const defaultFrontendOrigins = environmentMode === "development"
   ? ["http://localhost:5173"]

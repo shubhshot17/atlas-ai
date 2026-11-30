@@ -33,11 +33,20 @@ export interface Trip {
 }
 
 const base = appEnv.apiBaseUrl;
+let accessToken: string | undefined;
+
+export function setApiAccessToken(token: string | undefined) {
+  accessToken = token;
+}
 
 async function request<T>(path:string, init?:RequestInit): Promise<T> {
   const response = await fetch(`${base}${path}`, {
     ...init,
-    headers:{'Content-Type':'application/json',...init?.headers},
+    headers:{
+      'Content-Type':'application/json',
+      ...(accessToken ? {Authorization:`Bearer ${accessToken}`} : {}),
+      ...init?.headers,
+    },
   });
   if (!response.ok) {
     let message = 'The request could not be completed.';

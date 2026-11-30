@@ -26,6 +26,11 @@ export const appEnv = {
    * local backend (see vite.config.ts), which keeps the browser free of CORS.
    */
   apiBaseUrl: trimTrailingSlash(import.meta.env.VITE_API_BASE_URL?.trim() ?? ''),
+  auth: {
+    domain: import.meta.env.VITE_AUTH0_DOMAIN?.trim() ?? '',
+    clientId: import.meta.env.VITE_AUTH0_CLIENT_ID?.trim() ?? '',
+    audience: import.meta.env.VITE_AUTH0_AUDIENCE?.trim() ?? '',
+  },
 
   featureFlags: {
     tripRecommendations: readFlag(import.meta.env.VITE_ENABLE_TRIP_RECOMMENDATIONS),
