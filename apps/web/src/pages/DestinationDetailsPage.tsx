@@ -4,6 +4,7 @@ import { Badge, Button, Card, CardBody, CardTitle, EmptyState, LoadingSpinner } 
 import { PageShell } from '@/components/layout/PageShell';
 import { DESTINATION_PARAM, paths } from '@/router/paths';
 import { api, type Destination } from '@/lib/api';
+import { DestinationMap } from '@/components/maps/DestinationMap';
 
 /**
  * Placeholder destination detail page. Reads the `:destinationId` route param
@@ -38,6 +39,13 @@ export function DestinationDetailsPage() {
       }
     >
       <div className="overflow-hidden rounded-panel border border-[var(--atlas-border)]"><img src={destination.image.src} alt={destination.image.alt} className="h-72 w-full object-cover md:h-96" /></div>
+      <DestinationMap
+        name={destination.name}
+        country={destination.country}
+        latitude={destination.location.latitude}
+        longitude={destination.location.longitude}
+        className="mt-5"
+      />
       <Badge variant="accent" withDot className="mt-5">Sample destination</Badge>
       <div className="mt-5 grid gap-4 md:grid-cols-3">
         <Card><CardTitle>Why visit</CardTitle><CardBody className="mt-2">{destination.description}</CardBody></Card>

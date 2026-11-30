@@ -4,6 +4,7 @@ import { Button, Input, LoadingSpinner } from '@/components/ui';
 import { PageShell } from '@/components/layout/PageShell';
 import { api, type Destination, type Recommendation } from '@/lib/api';
 import { paths } from '@/router/paths';
+import { DestinationMap } from '@/components/maps/DestinationMap';
 
 interface ItineraryItem {
   id:string;
@@ -31,6 +32,7 @@ export function PlanTripPage() {
   const [recommendations,setRecommendations] = useState<Recommendation[]>([]);
   const [recommending,setRecommending] = useState(false);
   const tripId=params.get('trip');
+  const selectedDestination=destinations.find(destination=>destination.id===destinationId);
   useEffect(()=>{
     Promise.all([
       api.destinations().then(r=>r.data),
@@ -90,6 +92,13 @@ export function PlanTripPage() {
         <fieldset className="flex flex-col gap-2 md:col-span-2"><legend className="text-sm font-medium">Interests</legend><div className="flex flex-wrap gap-2">{['Culture','Food','Nature','Adventure','Shopping','Nightlife'].map(interest=><button key={interest} type="button" aria-pressed={interests.includes(interest)} onClick={()=>toggleInterest(interest)} className={`rounded-badge border px-3 py-1.5 text-sm ${interests.includes(interest)?'border-atlas-horizon-500 bg-atlas-horizon-600 text-white':'border-[var(--atlas-border)] text-[var(--atlas-muted)]'}`}>{interest}</button>)}</div></fieldset>
         <div className="md:col-span-2"><Button type="button" variant="secondary" loading={recommending} onClick={getRecommendations}>Suggest destinations</Button></div>
         {recommendations.length>0&&<div className="md:col-span-2 grid gap-3 sm:grid-cols-3">{recommendations.map(item=><button type="button" key={item.destination.id} onClick={()=>setDestinationId(item.destination.id)} className={`rounded-panel border p-card text-left ${destinationId===item.destination.id?'border-atlas-horizon-500 bg-[var(--atlas-surface)]':'border-[var(--atlas-border)]'}`}><strong>{item.destination.name}</strong><span className="mt-1 block text-xs text-[var(--atlas-muted)]">{item.destination.country} · {item.score}% match</span><span className="mt-2 block text-xs">{item.reasons.join(' · ')}</span></button>)}</div>}
+        {selectedDestination&&<DestinationMap
+          name={selectedDestination.name}
+          country={selectedDestination.country}
+          latitude={selectedDestination.location.latitude}
+          longitude={selectedDestination.location.longitude}
+          className="md:col-span-2"
+        />}
         {error && <p role="alert" className="text-sm text-atlas-sunset-500 md:col-span-2">{error}</p>}
         {startDate && endDate && endDate>startDate && <div className="md:col-span-2 border-t border-[var(--atlas-border)] pt-5"><h2 className="font-display text-lg font-semibold">Itinerary</h2><div className="mt-3 space-y-5">{Array.from({length:Math.min(14,Math.round((new Date(endDate).getTime()-new Date(startDate).getTime())/86400000)+1)},(_,index)=>{const day=index+1;const items=itinerary.filter(item=>item.day===day);return <section key={day} className="rounded-panel border border-[var(--atlas-border)] p-card"><div className="flex items-center justify-between"><h3 className="font-semibold">Day {day}</h3><Button type="button" variant="secondary" size="sm" onClick={()=>addItem(day)}>Add activity</Button></div>{items.length?<div className="mt-3 space-y-3">{items.map(item=><div key={item.id} className="grid gap-2 md:grid-cols-[100px_1fr_1fr_auto]"><Input label="Time" hideLabel value={item.time} onChange={e=>updateItem(item.id,{time:e.target.value})} placeholder="09:30" /><Input label="Activity" hideLabel value={item.title} onChange={e=>updateItem(item.id,{title:e.target.value})} placeholder="Activity" /><Input label="Notes" hideLabel value={item.notes} onChange={e=>updateItem(item.id,{notes:e.target.value})} placeholder="Notes" /><Button type="button" variant="danger" size="sm" onClick={()=>removeItem(item.id)}>Remove</Button></div>)}</div>:<p className="mt-2 text-sm text-[var(--atlas-muted)]">No activities planned.</p>}</section>})}</div></div>}
         <div className="md:col-span-2"><Button type="submit" size="lg" loading={saving}>{tripId?'Save changes':'Create trip'}</Button></div>
