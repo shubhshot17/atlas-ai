@@ -13,12 +13,31 @@ export function DashboardPage() {
   const [trips,setTrips] = useState<Trip[]>([]);
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState('');
+  const [sharingId,setSharingId] = useState('');
+  const [inviteEmail,setInviteEmail] = useState('');
+  const [inviteRole,setInviteRole] = useState<'viewer'|'editor'>('viewer');
   const load = () => { setLoading(true); setError(''); api.trips().then(r=>setTrips(r.data)).catch(e=>setError(e.message)).finally(()=>setLoading(false)); };
   useEffect(load,[]);
   const remove = async (id:string) => {
     if (!window.confirm('Delete this trip?')) return;
     await api.deleteTrip(id).catch(e=>setError(e.message));
     load();
+  };
+  const invite = async (event:React.FormEvent) => {
+    event.preventDefault();
+    if (!sharingId || !inviteEmail.includes('@')) { setError('Enter a valid collaborator email.'); return; }
+    try {
+      await api.addCollaborator(sharingId,{email:inviteEmail.trim(),role:inviteRole});
+      setInviteEmail('');
+      setSharingId('');
+      load();
+    } catch (e) {
+      setError(e instanceof Error?e.message:'Could not add collaborator.');
+    }
+  };
+  const removeCollaborator = async (tripId:string,email:string) => {
+    try { await api.removeCollaborator(tripId,email); load(); }
+    catch (e) { setError(e instanceof Error?e.message:'Could not remove collaborator.'); }
   };
   if (loading) return <PageShell eyebrow="Your trips" title="Dashboard" description="Loading your saved trips."><LoadingSpinner label="Loading trips" /></PageShell>;
   return (
@@ -42,6 +61,11 @@ export function DashboardPage() {
           </CardBody>;
         })()}
         <div className="mt-5 flex gap-2"><Link to={`${paths.planTrip}?trip=${trip.id}`}><Button variant="secondary" size="sm">Continue planning</Button></Link><Button variant="danger" size="sm" onClick={()=>remove(trip.id)}>Delete</Button></div>
+        <div className="mt-5 border-t border-[var(--atlas-border)] pt-4">
+          <div className="flex items-center justify-between"><h3 className="font-semibold">Collaborators</h3><Button type="button" variant="secondary" size="sm" onClick={()=>setSharingId(sharingId===trip.id?'':trip.id)}>Share</Button></div>
+          {trip.collaborators?.length?<ul className="mt-3 space-y-2">{trip.collaborators.map(collaborator=><li key={collaborator.email} className="flex items-center justify-between gap-2 text-sm"><span>{collaborator.email} · {collaborator.role}</span><Button type="button" variant="ghost" size="sm" onClick={()=>removeCollaborator(trip.id,collaborator.email)}>Remove</Button></li>)}</ul>:<p className="mt-2 text-xs text-[var(--atlas-muted)]">Only you have access.</p>}
+          {sharingId===trip.id&&<form onSubmit={invite} className="mt-3 grid gap-2 sm:grid-cols-[1fr_120px_auto]"><input aria-label="Collaborator email" type="email" value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="traveler@example.com" className="h-10 rounded-panel border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-3" /><select aria-label="Collaborator role" value={inviteRole} onChange={e=>setInviteRole(e.target.value as 'viewer'|'editor')} className="h-10 rounded-panel border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-2"><option value="viewer">Viewer</option><option value="editor">Editor</option></select><Button type="submit" size="sm">Invite</Button></form>}
+        </div>
       </Card>)}</div></> : <EmptyState icon="✈️" title="No trips yet" description="Create a trip and it will appear here with dates, travelers, and an estimate." action={<Link to={paths.planTrip}><Button>Create your first trip</Button></Link>} />}
     </PageShell>
   );

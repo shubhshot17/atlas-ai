@@ -30,6 +30,8 @@ export interface Trip {
   budgetLimit:number;
   currency:string;
   expenses:{id:string;category:'stay'|'transport'|'food'|'activities'|'shopping'|'other';description:string;amount:number;date:string}[];
+  ownerId:string;
+  collaborators:{email:string;role:'viewer'|'editor'}[];
   itinerary:{id:string;day:number;title:string;time:string;notes:string}[];
   createdAt:string;
   updatedAt:string;
@@ -78,4 +80,6 @@ export const api = {
   updateTrip: (id:string, body:Record<string, unknown>) => request<{data:Trip}>(`/api/v1/trips/${id}`,{method:'PATCH',body:JSON.stringify(body)}),
   deleteTrip: (id:string) => request<void>(`/api/v1/trips/${id}`,{method:'DELETE'}),
   recommendations: (body:Record<string, unknown>) => request<{data:Recommendation[]}>('/api/v1/recommendations',{method:'POST',body:JSON.stringify(body)}),
+  addCollaborator: (id:string, body:{email:string;role:'viewer'|'editor'}) => request<{data:Trip}>(`/api/v1/trips/${id}/collaborators`,{method:'POST',body:JSON.stringify(body)}),
+  removeCollaborator: (id:string,email:string) => request<{data:Trip}>(`/api/v1/trips/${id}/collaborators/${encodeURIComponent(email)}`,{method:'DELETE'}),
 };

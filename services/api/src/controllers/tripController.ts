@@ -4,6 +4,8 @@ import type { TripCreationInput } from "../schemas/tripCreationSchema.js";
 import { destinations } from "../data/destinations.js";
 import { tripRepository, type Trip } from "../repositories/tripRepository.js";
 import { ApiError } from "../errors/ApiError.js";
+import type { z } from "zod";
+import type { collaboratorSchema } from "../schemas/collaboratorSchema.js";
 
 export const validateTripCreation: RequestHandler<
   ParamsDictionary,
@@ -69,4 +71,28 @@ export const updateTrip: RequestHandler = async (request, response) => {
 export const deleteTrip: RequestHandler = async (request, response) => {
   if (!(await tripRepository.delete(String(request.params.tripId)))) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
   response.status(204).send();
+};
+
+export const addCollaborator: RequestHandler<
+  ParamsDictionary,
+  unknown,
+  z.infer<typeof collaboratorSchema>
+> = async (request, response) => {
+  const trip = await tripRepository.get(String(request.params.tripId));
+  if (!trip) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
+  const email=request.body.email.toLowerCase();
+  const collaborators=trip.collaborators.filter(collaborator=>collaborator.email!==email);
+  collaborators.push({email,role:request.body.role});
+  const updated=await tripRepository.update(trip.id,{collaborators});
+  response.status(201).json({ data:updated });
+};
+
+export const removeCollaborator: RequestHandler = async (request, response) => {
+  const trip = await tripRepository.get(String(request.params.tripId));
+  if (!trip) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
+  const email=decodeURIComponent(String(request.params.email)).toLowerCase();
+  const collaborators=trip.collaborators.filter(collaborator=>collaborator.email!==email);
+  if (collaborators.length===trip.collaborators.length) throw new ApiError(404,"COLLABORATOR_NOT_FOUND","Collaborator was not found.");
+  const updated=await tripRepository.update(trip.id,{collaborators});
+  response.json({ data:updated });
 };

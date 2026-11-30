@@ -140,3 +140,34 @@ test("destination recommender ranks matching catalogue destinations", async () =
     assert.ok(payload.data.every((item: { reasons:string[] }) => item.reasons.length > 0));
   });
 });
+
+test("trip collaborators can be invited and removed", async () => {
+  await withServer(async (baseUrl) => {
+    const create = await fetch(`${baseUrl}/api/v1/trips`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        destinationId:"dst_prague",
+        name:"Prague collaboration",
+        startDate:"2027-05-10",
+        endDate:"2027-05-14",
+        travelers:2,
+      }),
+    });
+    assert.equal(create.status,201);
+    const created = await create.json();
+
+    const invite = await fetch(`${baseUrl}/api/v1/trips/${created.data.id}/collaborators`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email:"Traveler@example.com",role:"editor"}),
+    });
+    assert.equal(invite.status,201);
+    const shared = await invite.json();
+    assert.equal(shared.data.collaborators[0].email,"traveler@example.com");
+    assert.equal(shared.data.collaborators[0].role,"editor");
+
+    const remove = await fetch(`${baseUrl}/api/v1/trips/${created.data.id}/collaborators/traveler%40example.com`, {method:"DELETE"});
+    assert.equal(remove.status,200);
+  });
+});

@@ -17,6 +17,8 @@ export interface Trip {
   budgetLimit: number;
   currency: string;
   expenses: {id:string;category:"stay"|"transport"|"food"|"activities"|"shopping"|"other";description:string;amount:number;date:string}[];
+  ownerId:string;
+  collaborators:{email:string;role:"viewer"|"editor"}[];
   itinerary: { id:string; day:number; title:string; time:string; notes:string }[];
   createdAt: string;
   updatedAt: string;
@@ -40,7 +42,7 @@ export const tripRepository = {
     }
     return trips.get(id);
   },
-  create: async (input: Omit<Trip,"id"|"createdAt"|"updatedAt"|"status"|"budgetEstimate"|"budgetLimit"|"currency"|"expenses"> & Partial<Pick<Trip,"budgetLimit"|"currency"|"expenses">>) => {
+  create: async (input: Omit<Trip,"id"|"createdAt"|"updatedAt"|"status"|"budgetEstimate"|"budgetLimit"|"currency"|"expenses"|"ownerId"|"collaborators"> & Partial<Pick<Trip,"budgetLimit"|"currency"|"expenses"|"ownerId"|"collaborators">>) => {
     const now = new Date().toISOString();
     const trip: Trip = {
       ...input,
@@ -50,6 +52,8 @@ export const tripRepository = {
       budgetLimit:input.budgetLimit ?? input.travelers * 180,
       currency:input.currency ?? "USD",
       expenses:input.expenses ?? [],
+      ownerId:input.ownerId ?? "demo-owner",
+      collaborators:input.collaborators ?? [],
       itinerary:input.itinerary ?? [],
       createdAt:now,
       updatedAt:now,

@@ -16,6 +16,11 @@ const expenseSchema = new Schema({
   date: { type: String, default: "" },
 }, { _id: false });
 
+const collaboratorSchema = new Schema({
+  email: { type: String, required: true, lowercase: true, trim: true },
+  role: { type: String, enum: ["viewer","editor"], default: "viewer" },
+}, { _id: false });
+
 const tripSchema = new Schema({
   name: { type: String, required: true, trim: true },
   destinationId: { type: String, required: true, index: true },
@@ -30,6 +35,8 @@ const tripSchema = new Schema({
   budgetLimit: { type: Number, required: true, min: 0, default: 0 },
   currency: { type: String, uppercase: true, trim: true, default: "USD" },
   expenses: { type: [expenseSchema], default: [] },
+  ownerId: { type: String, default: "demo-owner" },
+  collaborators: { type: [collaboratorSchema], default: [] },
   itinerary: { type: [itineraryItemSchema], default: [] },
   deletedAt: { type: Date, default: null },
 }, {
