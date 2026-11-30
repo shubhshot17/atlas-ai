@@ -32,6 +32,12 @@ export interface Trip {
   updatedAt:string;
 }
 
+export interface Recommendation {
+  destination:Destination;
+  score:number;
+  reasons:string[];
+}
+
 const base = appEnv.apiBaseUrl;
 let accessToken: string | undefined;
 
@@ -68,4 +74,5 @@ export const api = {
   createTrip: (body:Record<string, unknown>) => request<{data:Trip}>('/api/v1/trips',{method:'POST',body:JSON.stringify(body)}),
   updateTrip: (id:string, body:Record<string, unknown>) => request<{data:Trip}>(`/api/v1/trips/${id}`,{method:'PATCH',body:JSON.stringify(body)}),
   deleteTrip: (id:string) => request<void>(`/api/v1/trips/${id}`,{method:'DELETE'}),
+  recommendations: (body:Record<string, unknown>) => request<{data:Recommendation[]}>('/api/v1/recommendations',{method:'POST',body:JSON.stringify(body)}),
 };

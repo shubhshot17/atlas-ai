@@ -3,6 +3,8 @@ import { getHealth } from "../controllers/healthController.js";
 import { deleteTrip, getDestination, getTrip, listDestinations, listTrips, updateTrip, validateTripCreation } from "../controllers/tripController.js";
 import { validateBody } from "../middleware/validateBody.js";
 import { tripCreationSchema, tripUpdateSchema } from "../schemas/tripCreationSchema.js";
+import { recommendationSchema } from "../schemas/recommendationSchema.js";
+import { recommend } from "../services/recommender.js";
 
 const router = Router();
 
@@ -16,5 +18,8 @@ router.post("/v1/trips", validateBody(tripCreationSchema), validateTripCreation)
 router.get("/v1/trips/:tripId", getTrip);
 router.patch("/v1/trips/:tripId", validateBody(tripUpdateSchema), updateTrip);
 router.delete("/v1/trips/:tripId", deleteTrip);
+router.post("/v1/recommendations", validateBody(recommendationSchema), (request, response) => {
+  response.json({ data:recommend(request.body) });
+});
 
 export default router;

@@ -120,3 +120,23 @@ test("v1 trip creation, update, and delete complete a CRUD flow", async () => {
     assert.equal(missing.status,404);
   });
 });
+
+test("destination recommender ranks matching catalogue destinations", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/recommendations`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        interests:["Culture","Food"],
+        pace:"balanced",
+        days:4,
+        travelers:2,
+      }),
+    });
+    assert.equal(response.status,200);
+    const payload = await response.json();
+    assert.ok(payload.data.length <= 3);
+    assert.ok(payload.data[0].score >= payload.data[payload.data.length - 1].score);
+    assert.ok(payload.data.every((item: { reasons:string[] }) => item.reasons.length > 0));
+  });
+});
