@@ -66,6 +66,7 @@ test("invalid trip creation requests return field-level errors", async () => {
         travelers: 0,
       }),
     });
+
     const payload = await response.json();
 
     assert.equal(response.status, 400);
@@ -77,5 +78,45 @@ test("invalid trip creation requests return field-level errors", async () => {
     assert.ok(payload.error.details.some((issue: { field: string; message: string }) =>
       issue.field === "endDate" && issue.message === "End date must be after start date.",
     ));
+  });
+});
+
+test("v1 trip creation, update, and delete complete a CRUD flow", async () => {
+  await withServer(async (baseUrl) => {
+    const create = await fetch(`${baseUrl}/api/v1/trips`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        destinationId:"dst_kyoto",
+        name:"Spring in Kyoto",
+        startDate:"2027-04-10",
+        endDate:"2027-04-14",
+        travelers:2,
+        pace:"balanced",
+        interests:["Culture","Food"],
+      }),
+    });
+    assert.equal(create.status,201);
+    const created = await create.json();
+    assert.equal(created.data.destinationName,"Kyoto");
+
+    const update = await fetch(`${baseUrl}/api/v1/trips/${created.data.id}`, {
+      method:"PATCH",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        name:"Kyoto and Nara",
+        itinerary:[{id:"item_1",day:1,title:"Fushimi Inari",time:"08:00",notes:"Start early"}],
+      }),
+    });
+    assert.equal(update.status,200);
+    const updated = await update.json();
+    assert.equal(updated.data.name,"Kyoto and Nara");
+    assert.equal(updated.data.itinerary[0].title,"Fushimi Inari");
+
+    const remove = await fetch(`${baseUrl}/api/v1/trips/${created.data.id}`, {method:"DELETE"});
+    assert.equal(remove.status,204);
+
+    const missing = await fetch(`${baseUrl}/api/v1/trips/${created.data.id}`);
+    assert.equal(missing.status,404);
   });
 });

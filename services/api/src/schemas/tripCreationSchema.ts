@@ -13,6 +13,13 @@ export const tripCreationSchema = z.object({
   travelers: z.coerce.number().int().min(1).max(20),
   pace: z.enum(["relaxed","balanced","packed"]).optional(),
   interests: z.array(z.string()).optional(),
+  itinerary: z.array(z.object({
+    id: z.string(),
+    day: z.number().int().min(1),
+    title: z.string().trim(),
+    time: z.string(),
+    notes: z.string(),
+  })).optional(),
 }).superRefine(({ destinationId, destination, startDate, endDate }, context) => {
   if (startDate >= endDate) {
     context.addIssue({

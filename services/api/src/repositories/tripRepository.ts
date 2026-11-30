@@ -22,9 +22,9 @@ const trips = new Map<string, Trip>();
 export const tripRepository = {
   list: () => [...trips.values()].sort((a,b) => b.createdAt.localeCompare(a.createdAt)),
   get: (id:string) => trips.get(id),
-  create: (input: Omit<Trip,"id"|"createdAt"|"updatedAt"|"status"|"budgetEstimate"|"itinerary">) => {
+  create: (input: Omit<Trip,"id"|"createdAt"|"updatedAt"|"status"|"budgetEstimate">) => {
     const now = new Date().toISOString();
-    const trip: Trip = { ...input, id:`trp_${randomUUID().slice(0,8)}`, status:"planning", budgetEstimate:input.travelers * 180, itinerary:[], createdAt:now, updatedAt:now };
+    const trip: Trip = { ...input, id:`trp_${randomUUID().slice(0,8)}`, status:"planning", budgetEstimate:input.travelers * 180, itinerary:input.itinerary ?? [], createdAt:now, updatedAt:now };
     trips.set(trip.id, trip);
     return trip;
   },

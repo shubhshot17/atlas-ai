@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { LogoLockup } from '@/components/brand';
 import { paths } from '@/router/paths';
@@ -53,6 +53,13 @@ const MENU_LINKS = [
  */
 export function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [demoUser,setDemoUser] = useState<{name:string}|null>(() => {
+    try { return JSON.parse(localStorage.getItem('atlasai-demo-user') ?? 'null'); } catch { return null; }
+  });
+  useEffect(() => {
+    try { setDemoUser(JSON.parse(localStorage.getItem('atlasai-demo-user') ?? 'null')); } catch { setDemoUser(null); }
+  }, [pathname]);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -120,22 +127,13 @@ export function NavBar() {
 
         {/* Desktop: account actions on the right. */}
         <div className="ml-auto hidden items-center gap-1 md:flex">
-          <NavLink to={paths.login} className={navLinkClass}>
-            Log in
-          </NavLink>
-          <NavLink
-            to={paths.register}
-            className={({ isActive }) =>
-              cn(
-                linkBase,
-                isActive
-                  ? 'bg-atlas-horizon-600 text-white'
-                  : 'bg-atlas-horizon-600 text-white hover:bg-atlas-horizon-500',
-              )
-            }
-          >
-            Sign up
-          </NavLink>
+          {demoUser ? <>
+            <span className="px-2 text-sm text-[var(--atlas-muted)]">{demoUser.name}</span>
+            <button type="button" onClick={()=>{localStorage.removeItem('atlasai-demo-user');setDemoUser(null);}} className={linkBase}>Log out</button>
+          </> : <>
+            <NavLink to={paths.login} className={navLinkClass}>Log in</NavLink>
+            <NavLink to={paths.register} className={({isActive})=>cn(linkBase,isActive?'bg-atlas-horizon-600 text-white':'bg-atlas-horizon-600 text-white hover:bg-atlas-horizon-500')}>Sign up</NavLink>
+          </>}
         </div>
 
         {/* Mobile: hamburger below `md`. */}
@@ -200,19 +198,13 @@ export function NavBar() {
                 {link.label}
               </NavLink>
             ))}
-            <NavLink
-              to={paths.register}
-              className={({ isActive }) =>
-                cn(
-                  'mt-2 flex h-11 items-center justify-center rounded-panel bg-atlas-horizon-600 px-3 text-center text-sm font-medium text-white',
-                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-horizon-600',
-                  isActive ? 'opacity-90' : 'hover:bg-atlas-horizon-500',
-                )
-              }
-              onClick={() => closeMenu()}
-            >
-              Sign up
-            </NavLink>
+            {demoUser ? (
+              <button type="button" onClick={() => {localStorage.removeItem('atlasai-demo-user');setDemoUser(null);closeMenu(true);}} className="mt-2 flex h-11 items-center justify-center rounded-panel border border-[var(--atlas-border)] text-sm font-medium">Log out</button>
+            ) : (
+              <NavLink to={paths.register} className="mt-2 flex h-11 items-center justify-center rounded-panel bg-atlas-horizon-600 px-3 text-center text-sm font-medium text-white" onClick={() => closeMenu()}>
+                Sign up
+              </NavLink>
+            )}
           </nav>
         </div>
       )}

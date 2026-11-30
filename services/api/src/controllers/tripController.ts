@@ -27,6 +27,7 @@ export const validateTripCreation: RequestHandler<
     travelers: input.travelers,
     pace: input.pace ?? "balanced",
     interests: input.interests ?? [],
+    itinerary: input.itinerary ?? [],
   });
   response.status(201).json({ data: trip });
 };
@@ -53,6 +54,11 @@ export const getTrip: RequestHandler = (request, response) => {
   response.json({ data:trip });
 };
 export const updateTrip: RequestHandler = (request, response) => {
+  const current = tripRepository.get(String(request.params.tripId));
+  if (!current) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
+  const startDate = request.body.startDate ?? current.startDate;
+  const endDate = request.body.endDate ?? current.endDate;
+  if (startDate >= endDate) throw new ApiError(400,"INVALID_DATE_RANGE","End date must be after start date.");
   const trip = tripRepository.update(String(request.params.tripId), request.body);
   if (!trip) throw new ApiError(404,"TRIP_NOT_FOUND","Trip was not found.");
   response.json({ data:trip });
