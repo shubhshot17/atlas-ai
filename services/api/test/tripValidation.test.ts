@@ -195,3 +195,22 @@ test("public trip links can be enabled, viewed, and revoked", async () => {
     assert.equal(revoke.status,204);
   });
 });
+
+test("Rome, Italy destination is available with exciting places to visit", async () => {
+  await withServer(async (baseUrl) => {
+    const listRes = await fetch(`${baseUrl}/api/v1/destinations?q=rome`);
+    assert.equal(listRes.status, 200);
+    const listPayload = await listRes.json();
+    const rome = listPayload.data.find((d: { id: string }) => d.id === "dst_rome");
+    assert.ok(rome, "Rome destination should exist");
+    assert.equal(rome.country, "Italy");
+    assert.ok(rome.highlights.length >= 5, "Rome should have multiple exciting places/highlights");
+    assert.ok(rome.highlights.some((h: string) => h.includes("Colosseum")), "Rome highlights should include Colosseum");
+
+    const detailRes = await fetch(`${baseUrl}/api/v1/destinations/dst_rome`);
+    assert.equal(detailRes.status, 200);
+    const detailPayload = await detailRes.json();
+    assert.equal(detailPayload.data.name, "Rome");
+    assert.equal(detailPayload.data.country, "Italy");
+  });
+});

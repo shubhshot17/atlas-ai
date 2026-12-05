@@ -36,6 +36,18 @@ export interface Destination {
 /** Placeholder imagery: remote Unsplash photos, so no binaries enter the repo. */
 export const sampleDestinations: Destination[] = [
   {
+    id: 'dst_rome',
+    name: 'Rome',
+    country: 'Italy',
+    description:
+      'Ancient marvels, lively piazzas, cobbled Trastevere alleys, and world-class espresso and pasta.',
+    image: {
+      src: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=800&q=70',
+      alt: 'The historic Colosseum bathed in warm sunlight under a blue sky in Rome, Italy.',
+    },
+    isSample: true,
+  },
+  {
     id: 'dst_kyoto',
     name: 'Kyoto',
     country: 'Japan',
