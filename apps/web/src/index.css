@@ -4,10 +4,8 @@
 /*
  * AtlasAI design tokens.
  *
- * Travel-inspired professional palette: deep ocean blues as the base, sand and
- * ivory neutrals, and a teal "horizon" accent. Every token is exposed to
- * Tailwind as a utility theme color (bg-atlas-ocean-900, text-atlas-sand-500,
- * ring-atlas-horizon-500, ...) through the @theme block below.
+ * Cool blue and cyan palette for a crisp, modern travel-planning interface.
+ * Every token is exposed to Tailwind through the @theme block below.
  */
 
 @theme {
@@ -29,42 +27,41 @@
   --radius-panel: 1rem;
   --radius-badge: 999px;
 
-  /* ---- Palette -----------------------------------------------------------
-     Deep "ocean" blues: primary brand surface and text colors. */
-  --color-atlas-ocean-50: #eef4fb;
-  --color-atlas-ocean-100: #d8e5f4;
-  --color-atlas-ocean-200: #b4cbe7;
-  --color-atlas-ocean-300: #86abd5;
-  --color-atlas-ocean-400: #5488bd;
-  --color-atlas-ocean-500: #35699f;
-  --color-atlas-ocean-600: #275382;
-  --color-atlas-ocean-700: #1e4166;
-  --color-atlas-ocean-800: #182f4c;
-  --color-atlas-ocean-900: #0b1220;
+  /* ---- Cool palette ----------------------------------------------------- */
+  --color-atlas-ocean-50: #f3f8ff;
+  --color-atlas-ocean-100: #e3efff;
+  --color-atlas-ocean-200: #c8ddfa;
+  --color-atlas-ocean-300: #96b8de;
+  --color-atlas-ocean-400: #668dbc;
+  --color-atlas-ocean-500: #416b9d;
+  --color-atlas-ocean-600: #31547c;
+  --color-atlas-ocean-700: #243e5e;
+  --color-atlas-ocean-800: #172b43;
+  --color-atlas-ocean-900: #0a1628;
 
-  /* Sand / ivory neutrals: warm grays for alternate surfaces and text. */
-  --color-atlas-sand-50: #faf8f5;
-  --color-atlas-sand-100: #f4f0e9;
-  --color-atlas-sand-200: #e8e1d3;
-  --color-atlas-sand-300: #d5c9b2;
-  --color-atlas-sand-400: #bdab8d;
-  --color-atlas-sand-500: #a68f6b;
-  --color-atlas-sand-600: #8a7354;
-  --color-atlas-sand-700: #6d5b44;
-  --color-atlas-sand-800: #4d4032;
-  --color-atlas-sand-900: #2e261d;
+  /* Cool neutral shade used for secondary surfaces. */
+  --color-atlas-sand-50: #f8fbff;
+  --color-atlas-sand-100: #eef4fb;
+  --color-atlas-sand-200: #dde8f4;
+  --color-atlas-sand-300: #bfd0e2;
+  --color-atlas-sand-400: #94aac2;
+  --color-atlas-sand-500: #6f879f;
+  --color-atlas-sand-600: #566e87;
+  --color-atlas-sand-700: #41566d;
+  --color-atlas-sand-800: #2d4054;
+  --color-atlas-sand-900: #1b2b3b;
 
-  /* Horizon teal: the single accent, used sparingly for emphasis. */
-  --color-atlas-horizon-50: #e6faf7;
-  --color-atlas-horizon-100: #c2f2eb;
-  --color-atlas-horizon-200: #8ee4d9;
-  --color-atlas-horizon-300: #56d0c2;
-  --color-atlas-horizon-400: #2fb8ab;
-  --color-atlas-horizon-500: #1b9c93;
-  --color-atlas-horizon-600: #127d78;
-  --color-atlas-horizon-700: #11645f;
-  --color-atlas-horizon-800: #104f4c;
-  --color-atlas-horizon-900: #0d3231;
+  /* Cyan horizon accent. */
+  --color-atlas-horizon-50: #ecfeff;
+  --color-atlas-horizon-100: #cffafe;
+  --color-atlas-horizon-200: #a5f3fc;
+  --color-atlas-horizon-300: #67e8f9;
+  --color-atlas-horizon-400: #22d3ee;
+  --color-atlas-horizon-500: #06b6d4;
+  --color-atlas-horizon-600: #0891b2;
+  --color-atlas-horizon-700: #0e7490;
+  --color-atlas-horizon-800: #155e75;
+  --color-atlas-horizon-900: #164e63;
 
   /* Sunset coral: reserved for destructive or urgent states only. */
   --color-atlas-sunset-50: #fdf3f1;
@@ -84,21 +81,20 @@
  * --atlas-text, ...) instead of raw palette steps, so a future theme switch
  * touches one layer only.
  *
- * Dark scheme by default (matches the current welcome page), light overrides
- * under prefers-color-scheme: light.
+ * Cool light scheme for the complete application.
  */
 :root {
-  --atlas-bg: var(--color-atlas-ocean-900);
-  --atlas-surface: var(--color-atlas-ocean-800);
-  --atlas-border: var(--color-atlas-ocean-700);
-  --atlas-text: var(--color-atlas-ocean-50);
-  --atlas-muted: var(--color-atlas-ocean-300);
-  --atlas-accent: var(--color-atlas-horizon-300);
-  --atlas-accent-strong: var(--color-atlas-horizon-400);
+  --atlas-bg: #f6f9fe;
+  --atlas-surface: #ffffff;
+  --atlas-border: #dbe7f4;
+  --atlas-text: #10243e;
+  --atlas-muted: #64748b;
+  --atlas-accent: var(--color-atlas-horizon-600);
+  --atlas-accent-strong: #0284c7;
 
   font-family: var(--font-sans);
   line-height: 1.55;
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--atlas-text);
   background-color: var(--atlas-bg);
 
@@ -106,19 +102,6 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --atlas-bg: var(--color-atlas-ocean-50);
-    --atlas-surface: #ffffff;
-    --atlas-border: var(--color-atlas-ocean-200);
-    --atlas-text: var(--color-atlas-ocean-900);
-    --atlas-muted: var(--color-atlas-ocean-600);
-    --atlas-accent: var(--color-atlas-horizon-600);
-    --atlas-accent-strong: var(--color-atlas-horizon-700);
-    color-scheme: light;
-  }
 }
 
 /* Minimal reset on top of Tailwind preflight. */

@@ -96,7 +96,7 @@ export function NavBar() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--atlas-border)] bg-[var(--atlas-bg)]">
+    <header className="sticky top-0 z-40 border-b border-[var(--atlas-border)]/80 bg-[var(--atlas-bg)]/90 backdrop-blur-xl">
       <div className="mx-auto flex h-[58px] w-full max-w-5xl items-center gap-x-4 px-gutter md:gap-x-6">
         <Link
           to={paths.home}

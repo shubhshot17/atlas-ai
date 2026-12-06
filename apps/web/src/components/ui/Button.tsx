@@ -20,7 +20,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-atlas-horizon-600 text-white shadow-sm hover:bg-atlas-horizon-500 ' +
+    'bg-atlas-horizon-600 text-white shadow-[0_8px_20px_-8px_rgba(8,145,178,0.75)] hover:bg-atlas-horizon-500 ' +
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-atlas-horizon-600',
   secondary:
     'bg-transparent text-[var(--atlas-text)] border border-[var(--atlas-border)] ' +

@@ -15,7 +15,7 @@ export function Card({ interactive = false, className, children, ...rest }: Card
   return (
     <div
       className={cn(
-        'rounded-panel border border-[var(--atlas-border)] bg-[var(--atlas-surface)]',
+        'rounded-panel border border-[var(--atlas-border)] bg-[var(--atlas-surface)] shadow-[0_10px_30px_-18px_rgba(14,116,144,0.28)]',
         'p-card',
         interactive &&
         'cursor-pointer transition-colors duration-150 hover:border-atlas-ocean-400 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-atlas-horizon-600',
